@@ -8,46 +8,18 @@ from operator import itemgetter
 
 import BaseSolver
 
+
 class SingleTask4Petsc(BaseSolver.SingleTaskGenWithYamlJson):
-    def __init__(self,metric_list,label_list,inner_para_list,batch_size=3,permutation=None,json_dir='../JsonFiles/',yaml_dir='./YamlFiles/'):
+    def __init__(self,
+                 metric_list,
+                 label_list,
+                 inner_para_list,
+                 batch_size=3,
+                 permutation=None,
+                 json_dir='../JsonFiles/',
+                 yaml_dir='./YamlFiles/'
+                 ):
         super().__init__(metric_list,label_list,inner_para_list,batch_size,permutation,json_dir,yaml_dir)
-
-    def ChangeMatFormat(self,out_list,mat_list,vec_list=None):
-        '''
-        the format of the input matrix is scipy.sparse.csr_matrix
-        the format of the input vector is numpy
-        there is only one output in binary that includes the matrix and the vector
-        '''
-        len1 = len(out_list)
-        len2 = len(mat_list)
-        assert len1 == len2
-
-        vec_exist = True
-        if vec_list is not None:
-            len3 = len(vec_list)
-            assert len1 == len3
-        else:
-            vec_exist = False
-
-        for i in range(len1):
-            mat_file = mat_list[i]
-            out_file = out_list[i]
-            if not os.path.exists(out_file):
-                print(f'begin to change the format of matrix: {mat_file}')
-                csr_A = load_npz(mat_file)
-                petsc_A = PETSc.Mat().createAIJ(size=csr_A.shape, csr=(csr_A.indptr, csr_A.indices, csr_A.data))
-
-                if vec_exist:
-                    vec_file = vec_list[i]
-                    b = np.load(vec_file)
-                else:
-                    b = np.ones(csr_A.shape[0])
-                petsc_b = PETSc.Vec().createSeq(len(b)) 
-                petsc_b.setValues(range(len(b)), b) 
-
-                viewer = PETSc.Viewer().createBinary(out_file, 'w')
-                viewer(petsc_A)
-                viewer(petsc_b)
 
     def DataAnalysis(self,idx_list):
         '''
@@ -95,7 +67,17 @@ class SingleTask4Petsc(BaseSolver.SingleTaskGenWithYamlJson):
             json.dump(self.summary,f,indent=4)
 
 class MultiTask4PetscInDesktop(BaseSolver.MultiTaskGenWithYamlJson):
-    def __init__(self,cpu_list,num_task,metric_list,label_list,inner_para_list,batch_size=3,permutation=None,json_dir='../JsonFiles/',yaml_dir='./YamlFiles/'):
+    def __init__(self,
+                 cpu_list,
+                 num_task,
+                 metric_list,
+                 label_list,
+                 inner_para_list,
+                 batch_size=3,
+                 permutation=None,
+                 json_dir='../JsonFiles/',
+                 yaml_dir='./YamlFiles/'
+                 ):
         super().__init__(num_task,metric_list,label_list,inner_para_list,batch_size,permutation,json_dir,yaml_dir)
 
         self.cpu_list = cpu_list
@@ -110,43 +92,6 @@ class MultiTask4PetscInDesktop(BaseSolver.MultiTaskGenWithYamlJson):
 
             s += f'{self.cpu_list[end-1]} '
             self.cpu_per_task.append( s )
-
-    def ChangeMatFormat(self,out_list,mat_list,vec_list=None):
-        '''
-        the format of the input matrix is scipy.sparse.csr_matrix
-        the format of the input vector is numpy
-        there is only one output in binary that includes the matrix and the vector
-        '''
-        len1 = len(out_list)
-        len2 = len(mat_list)
-        assert len1 == len2
-
-        vec_exist = True
-        if vec_list is not None:
-            len3 = len(vec_list)
-            assert len1 == len3
-        else:
-            vec_exist = False
-
-        for i in range(len1):
-            mat_file = mat_list[i]
-            out_file = out_list[i]
-            if not os.path.exists(out_file):
-                print(f'begin to change the format of matrix: {mat_file}')
-                csr_A = load_npz(mat_file)
-                petsc_A = PETSc.Mat().createAIJ(size=csr_A.shape, csr=(csr_A.indptr, csr_A.indices, csr_A.data))
-
-                if vec_exist:
-                    vec_file = vec_list[i]
-                    b = np.load(vec_file)
-                else:
-                    b = np.ones(csr_A.shape[0])
-                petsc_b = PETSc.Vec().createSeq(len(b)) 
-                petsc_b.setValues(range(len(b)), b) 
-
-                viewer = PETSc.Viewer().createBinary(out_file, 'w')
-                viewer(petsc_A)
-                viewer(petsc_b)
 
     def DataAnalysis(self,idx_list):
         import re
@@ -266,7 +211,58 @@ class MultiTask4PetscInDesktop(BaseSolver.MultiTaskGenWithYamlJson):
                 f.writelines(footer)
 
 
-def TestMultiTask():
+class MultiTask4PetscInCluster(BaseSolver.MultiTaskGenWithYamlJson):
+    def __init__(self,
+                 num_task,
+                 metric_list,
+                 label_list,
+                 inner_para_list,batch_size=3,
+                 permutation=None,
+                 json_dir='../JsonFiles/',
+                 yaml_dir='./YamlFiles/'
+                 ):
+        super().__init__(num_task,metric_list,label_list,inner_para_list,batch_size,permutation,json_dir,yaml_dir)
+
+
+def ChangeMatFormat(out_list,mat_list,vec_list=None):
+    '''
+    the format of the input matrix is scipy.sparse.csr_matrix
+    the format of the input vector is numpy
+    there is only one output in binary that includes the matrix and the vector
+    '''
+    len1 = len(out_list)
+    len2 = len(mat_list)
+    assert len1 == len2
+
+    vec_exist = True
+    if vec_list is not None:
+        len3 = len(vec_list)
+        assert len1 == len3
+    else:
+        vec_exist = False
+
+    for i in range(len1):
+        mat_file = mat_list[i]
+        out_file = out_list[i]
+        if not os.path.exists(out_file):
+            print(f'begin to change the format of matrix: {mat_file}')
+            csr_A = load_npz(mat_file)
+            petsc_A = PETSc.Mat().createAIJ(size=csr_A.shape, csr=(csr_A.indptr, csr_A.indices, csr_A.data))
+
+            if vec_exist:
+                vec_file = vec_list[i]
+                b = np.load(vec_file)
+            else:
+                b = np.ones(csr_A.shape[0])
+            petsc_b = PETSc.Vec().createSeq(len(b)) 
+            petsc_b.setValues(range(len(b)), b) 
+
+            viewer = PETSc.Viewer().createBinary(out_file, 'w')
+            viewer(petsc_A)
+            viewer(petsc_b)
+
+
+def TestMultiTaskInDesktop():
     yaml_dir = './YamlFiles'
     json_dir = './JsonFiles'
     batch_size = 1
@@ -319,7 +315,7 @@ def TestMultiTask():
     a = MultiTask4PetscInDesktop(cpu_list,num_task,metric_list,label_list,inner_para_list,batch_size=batch_size,permutation=permutation,json_dir=json_dir)
 
     # pre-process
-    # a.ChangeMatFormat(out_list,mat_list,vec_list)
+    # ChangeMatFormat(out_list,mat_list,vec_list)
 
     a.Process(idx_list,outer_para_list)
 
@@ -330,5 +326,53 @@ def TestMultiTask():
     command = 'mpirun --cpu-set {} -n 1 ./rs -ksp_type gmres -pc_type hypre -pc_hypre_boomeramg_strong_threshold {} -solve_label {}  -mat_file {} -yaml_file {} \n'
     a.GenerateScript(script_file,header,footer,command)
 
+
+def TestMultiTaskInCluster():
+    # change matrix format
+    idx_list = list(range(30))
+    in_mat_template = '../matvec/scipy_csr{}.npz'
+    in_vec_template = '../matvec/b{}.npy'
+    os.makedirs('../PetscMat',exist_ok=True)
+    out_mat_template = '../PetscMat/petsc{}.dat'
+    
+    in_mat_list = []
+    in_vec_list = []
+    out_mat_list = []
+    for idx in idx_list:
+        in_mat_list.append( in_mat_template.format(idx) )
+        in_vec_list.append( in_vec_template.format(idx) )
+        out_mat_list.append( out_mat_template.format(idx) )
+
+    ChangeMatFormat(out_mat_list, in_mat_list, in_vec_list)
+
+    # setup
+    yaml_dir = './YamlFiles'
+    json_dir = './JsonFiles'
+    batch_size = 1
+    num_task = 4
+    metric_list = ['iter','stop_reason','r_norm','b_norm','relative_norm','time']
+
+    label_list = ['none']
+    inner_para_list = [['']]
+
+    yaml_path_list = []
+    for idx in idx_list:
+        yaml_path_list.append( os.path.join(yaml_dir, f'result{idx}.yaml') )
+        
+    outer_para_list = list(zip(out_mat_list,yaml_path_list))
+
+
+    a = MultiTask4PetscInCluster(num_task,metric_list,label_list,inner_para_list,batch_size=batch_size,json_dir=json_dir)
+
+    a.Process(idx_list,outer_para_list)
+
+    # generate script
+    script_file = 'run.sh'
+    header = ['#!/bin/bash \n']
+    footer = ['echo finished !! \n']
+    command = 'mpirun ./rs -ksp_type gmres -pc_type hypre -solve_label {} -mat_file {} -yaml_file {} \n'
+    a.GenerateScript(script_file,header,footer,command)
+
 if __name__ == '__main__':
-    TestMultiTask()
+    # TestMultiTaskInDesktop()
+    TestMultiTaskInCluster()

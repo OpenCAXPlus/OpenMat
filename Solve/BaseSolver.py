@@ -6,27 +6,27 @@ class TaskGen:
     def __init__(self,label_list,inner_para_list,batch_size=3,permutation=None):
         '''
         label_list and inner_para_list: for example, there are two inner paramerters pa and pb,
-                  the value of pa can be 0 or 1, the value of pb can be 2 or 3.
+        the value of pa can be 0 or 1, the value of pb can be 2 or 3.
 
-                  inner_para_list is the list that contains all combinations of pa and pb, 
-                  which means inner_para_list = [[0, 2],
-                                                 [0, 3],
-                                                 [1, 2],
-                                                 [1, 3]]
-                  each combination should have a unique label and the type of the label is str,
-                  such as label_list = ['a', 'b', 'c', 'd']. 
+        inner_para_list is the list that contains all combinations of pa and pb, 
+        which means inner_para_list = [[0, 2],
+                                       [0, 3],
+                                       [1, 2],
+                                       [1, 3]]
+        each combination should have a unique label and the type of the label is str,
+        such as label_list = ['a', 'b', 'c', 'd']. 
 
         batch_size: the number of times the same program executes, default batch_size = 3
 
         permutation: usually the parameter order of one command is inner parameters first, then 
-                     come with the outer parameters. But sometimes some parameters in outer 
-                     parameters should be ahead of the inner parameters. This parameter can be
-                     used to change the order of all parameters in one command.
+        come with the outer parameters. But sometimes some parameters in outer 
+        parameters should be ahead of the inner parameters. This parameter can be
+        used to change the order of all parameters in one command.
 
-                     the type of permutation is list, and the list stores new index of each 
-                     parameter. For example there are 4 parameters, the first two are inner 
-                     paremerters, and the last two are outer parameters. If permutation = [1,2,0,3],
-                     then it means move the third parameter to the first place.
+        the type of permutation is list, and the list stores new index of each 
+        parameter. For example there are 4 parameters, the first two are inner 
+        paremerters, and the last two are outer parameters. If permutation = [1,2,0,3],
+        then it means move the third parameter to the first place.
 
         '''
         assert len(label_list) == len(inner_para_list)

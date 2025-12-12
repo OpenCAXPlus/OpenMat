@@ -21,7 +21,7 @@ Based on `FEALPY`, `OpenMat` can generate matrices with different sizes and prop
 
 - `OpenMat`: `git clone git@github.com:zhf-0/matrix.git` or download the tar file directly
 - Matrix generation and label computation can be used independently which need different softwares
-  - Matrix generation: install `FEALPY` ([installation](https://github.com/weihuayi/fealpy)) and `ssgetpy` (download matrices from SuiteSpare Matrix Collection,  [installation](https://github.com/drdarshan/ssgetpy))
+  - Matrix generation: install `FEALPY` ([installation](https://github.com/weihuayi/fealpy), version = 2.0) and `ssgetpy` (download matrices from SuiteSpare Matrix Collection,  [installation](https://github.com/drdarshan/ssgetpy))
   - Label computation: install `petsc` and `petsc4py` ([offical PETSc doc](https://petsc.org/release/install/install_tutorial/#configuration))
 
 

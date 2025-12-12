@@ -133,3 +133,5 @@ JsonFiles/
 MatData/
 PetscMat/
 *.sh*
+*~
+*.swp
